@@ -4,6 +4,7 @@ namespace A17\TwillSecurityHeaders\Models;
 
 use A17\Twill\Models\Model;
 use A17\Twill\Models\Behaviors\HasRevisions;
+use A17\TwillSecurityHeaders\Services\Sri\Manifest;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $csp_report_only
  * @property string $unwanted_headers
  * @property bool $csp_generate_nonce
+ * @property bool $sri_enabled
  */
 class TwillSecurityHeader extends Model
 {
@@ -40,10 +42,32 @@ class TwillSecurityHeader extends Model
         'xss_protection_policy_enabled',
         'unwanted_headers',
         'csp_generate_nonce',
+        'sri_enabled',
     ];
 
+    protected static function booted(): void
+    {
+        // Mirror the SriAsset model's pattern — any save to the global Security Headers
+        // row (specifically, sri_enabled toggling) regenerates the SRI manifest so the
+        // render path stays current without a DB query.
+        static::saved(function (): void {
+            if (!app()->bound(Manifest::class)) {
+                return;
+            }
+
+            try {
+                app(Manifest::class)->rebuild();
+            } catch (\Throwable) {
+                // Manifest write failures shouldn't break the originating save.
+            }
+        });
+    }
+
+    /**
+     * @return HasMany<TwillSecurityHeaderRevision, $this>
+     */
     public function revisions(): HasMany
     {
-        return $this->hasMany($this->getRevisionModel(), 'twill_sec_head_id')->orderBy('created_at', 'desc');
+        return $this->hasMany(TwillSecurityHeaderRevision::class, 'twill_sec_head_id')->orderBy('created_at', 'desc');
     }
 }

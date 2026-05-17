@@ -15,6 +15,8 @@ class RenameNonce extends Migration
 
     public function down(): void
     {
-        $table->renameColumn('csp_generate_nonce', 'csp_generate_nounce');
+        Schema::table('twill_sec_head', function (Blueprint $table) {
+            $table->renameColumn('csp_generate_nonce', 'csp_generate_nounce');
+        });
     }
 }

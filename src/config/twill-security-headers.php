@@ -104,4 +104,49 @@ return [
     ],
 
     'unwanted-headers' => ['X-Powered-By', 'server', 'Server'],
+
+    'sri' => [
+        'enabled' => env('TWILL_SRI_ENABLED', true),
+
+        'disk' => env('TWILL_SRI_DISK', 'public'),
+
+        'path_prefix' => 'sri',
+
+        // Manifest is a write-through cache for AssetResolver — avoids one DB query per
+        // unique alias per request. Path is relative to the configured disk.
+        'manifest_path' => 'sri/manifest.json',
+
+        // When true (default), the package wires the global `sri_enabled` toggle into
+        // Laravel's `Vite::useIntegrityKey(...)` so the admin checkbox also controls
+        // SRI on Vite-built assets (your bundle). Set to false if you want to manage
+        // Vite integrity yourself in your AppServiceProvider.
+        'auto_configure_vite' => env('TWILL_SRI_AUTO_CONFIGURE_VITE', true),
+
+        // Manifest key Laravel's Vite helper reads the integrity hash from. Matches
+        // the default in vite-plugin-laravel; only change if your build customizes it.
+        'vite_integrity_key' => 'integrity',
+
+        'http_timeout' => 15,
+
+        'http_retries' => 2,
+
+        'http_retry_delay_ms' => 500,
+
+        'max_bytes' => 4 * 1024 * 1024,
+
+        // Phase 2+ keys (declared now so the asset row's overrides have a default to fall back to).
+        'default_poll_interval_minutes' => 15,
+
+        'batch_size' => 25,
+
+        'error_threshold' => 3,
+
+        'size_growth_pct' => 200,
+
+        'allowed_hosts' => [],
+
+        'notify_address' => env('TWILL_SRI_NOTIFY'),
+
+        'mail_from' => env('TWILL_SRI_MAIL_FROM'),
+    ],
 ];

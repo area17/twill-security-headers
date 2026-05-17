@@ -20,22 +20,47 @@ class Header
         $this->securityHeaders = $this->getModel();
     }
 
-    public function setHeaders(Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response, array $header): void
-    {
+    /**
+     * @param  array<string, mixed>  $header
+     */
+    public function setHeaders(
+        Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
+        array $header,
+    ): void {
         if (!$this->enabled($header)) {
             return;
         }
 
         $responseHeader = $this->compileHeader($header);
+        $headerName = $header['header'] ?? null;
 
-        if (filled($responseHeader)) {
-            $response->headers->set($header['header'], $responseHeader);
+        if (!is_string($headerName) || blank($responseHeader)) {
+            return;
+        }
+
+        if (is_string($responseHeader)) {
+            $response->headers->set($headerName, $responseHeader);
+
+            return;
+        }
+
+        if (is_array($responseHeader)) {
+            $response->headers->set($headerName, array_values(array_filter($responseHeader, 'is_string')));
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $header
+     */
     protected function compileHeader(array $header): mixed
     {
-        return $this->securityHeaders->{$this->snake($header['type'])};
+        $type = $header['type'] ?? null;
+
+        if (!is_string($type)) {
+            return null;
+        }
+
+        return $this->securityHeaders->{$this->snake($type)};
     }
 
     public function getModel(): TwillSecurityHeader
@@ -43,10 +68,19 @@ class Header
         return app(TwillSecurityHeaderRepository::class)->theOnlyOne();
     }
 
+    /**
+     * @param  array<string, mixed>  $header
+     */
     protected function enabled(array $header): bool
     {
-        return $this->securityHeaders->published &&
-            $this->securityHeaders->{$this->snake($header['type']) . '_enabled'};
+        $type = $header['type'] ?? null;
+
+        if (!is_string($type)) {
+            return false;
+        }
+
+        return (bool) $this->securityHeaders->published &&
+            (bool) $this->securityHeaders->{$this->snake($type) . '_enabled'};
     }
 
     public function snake(string $string): string

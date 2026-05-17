@@ -54,6 +54,8 @@ class TwillSecurityHeaderController extends ModuleController
 
     private function namePrefix(): string|null
     {
-        return config('twill.admin_route_name_prefix');
+        $prefix = config('twill.admin_route_name_prefix');
+
+        return is_string($prefix) ? $prefix : null;
     }
 }

@@ -4,6 +4,7 @@ namespace A17\TwillSecurityHeaders\Services;
 
 use Illuminate\Support\Str;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Config as ConfigFacade;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Facades\Route;
 use A17\SecurityHeaders\SecurityHeaders;
@@ -26,26 +27,30 @@ class TwillSecurityHeaders
 
     public function runningOnTwill(): bool
     {
-        $prefix = config('twill.admin_route_name_prefix') ?? 'admin.';
+        $prefix = ConfigFacade::string('twill.admin_route_name_prefix', 'admin.');
 
         return Str::startsWith((string) Route::currentRouteName(), $prefix);
     }
 
     public function getAvailableHeaders(): Collection
     {
-        return (new Collection($this->config('headers')))->reject(fn($header) => !$header['available']);
+        $headers = $this->config('headers');
+
+        return (new Collection(is_array($headers) ? $headers : []))->reject(
+            fn($header) => !is_array($header) || !($header['available'] ?? false),
+        );
     }
 
     public function nonce(): string
     {
-        return $this->nonce;
+        // Lazy-initialize so callers never get null even if configureNonce()
+        // hasn't been reached yet (e.g. early-boot Blade renders).
+        return $this->nonce ??= Str::random(32);
     }
 
     public function configureNonce(): void
     {
-        $this->nonce ??= Str::random(32);
-
-        $this->configureVite($this->nonce);
+        $this->configureVite($this->nonce());
     }
 
     public function configureVite(string $nonce): bool

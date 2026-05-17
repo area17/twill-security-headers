@@ -1,22 +1,29 @@
 includes:
-    - ./vendor/nunomaduro/larastan/extension.neon
+    - ./vendor/larastan/larastan/extension.neon
 
 parameters:
     paths:
         - src
 
-    level: 8
-
-    checkMissingIterableValueType: false
-
-    universalObjectCratesClasses:
+    level: max
 
     ignoreErrors:
+        -
+            identifier: missingType.iterableValue
+        -
+            identifier: missingType.generics
+        # Larastan's "env() outside config dir" rule only treats the host app's config/
+        # directory as canonical. The package's own config file at src/config/twill-security-headers.php
+        # is legitimately a config file even though it sits outside Laravel's host-config path.
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            path: src/config/*
+        # `useIntegrityKey` exists in the Laravel version PHPStan resolves against (13.x),
+        # so the static check appears redundant. It's intentional defensive code: Twill 3
+        # allows laravel/framework ^9.0, and Laravel 9.0–9.29 ship without this method.
+        -
+            identifier: function.alreadyNarrowedType
+            path: src/ServiceProvider.php
+            count: 1
 
     reportUnmatchedIgnoredErrors: false
-
-    checkGenericClassInNonGenericObjectType: false
-
-    excludePaths:
-      analyseAndScan:
-        - src/Models/Behaviors/Encrypt.php

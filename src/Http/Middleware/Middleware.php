@@ -21,6 +21,19 @@ abstract class Middleware
     ): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse {
         $response = $next($request);
 
+        if (
+            !$response instanceof Response &&
+            !$response instanceof RedirectResponse &&
+            !$response instanceof JsonResponse &&
+            !$response instanceof BinaryFileResponse &&
+            !$response instanceof StreamedResponse
+        ) {
+            throw new \UnexpectedValueException(
+                'Twill security headers middleware expected a Response from the pipeline, got ' .
+                    get_debug_type($response),
+            );
+        }
+
         return TwillSecurityHeaders::middleware($response, $this->type);
     }
 
