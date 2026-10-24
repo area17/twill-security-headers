@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Every header's admin fieldset now shows a short description and a link to its documentation (MDN, OWASP for
+  X-Permitted-Cross-Domain-Policies). They come from `form.description` and `form.docs` in the header's config entry,
+  so a published config can change or add them.
+
 ### Removed
 - Expect-CT (browsers no longer support it) and X-XSS-Protection (deprecated; it can create vulnerabilities in old
   browsers and modern ones ignore it). Their admin fieldsets, config entries, services and middleware are gone, and a
