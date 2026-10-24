@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy, Cross-Origin-Embedder-Policy and
+  X-Permitted-Cross-Domain-Policies, each with its admin form, config entry and migration. COOP
+  (`same-origin`) and X-Permitted-Cross-Domain-Policies (`none`) start enabled; CORP and COEP start disabled.
+  Run `php artisan migrate`, and add the four entries to a published `config/twill-security-headers.php`
+  (a published `headers` array replaces the package's).
+
 ## [3.0.0]
 
 ### Added

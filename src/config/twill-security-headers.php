@@ -93,6 +93,42 @@ return [
             'service' => \A17\TwillSecurityHeaders\Services\Headers\XSSProtection::class,
         ],
 
+        'cross-origin-opener-policy' => [
+            'available' => true,
+            'type' => 'cross-origin-opener-policy',
+            'form' => ['title' => 'Cross-Origin-Opener-Policy'],
+            'header' => 'Cross-Origin-Opener-Policy',
+            'default' => ['value' => 'same-origin'],
+            'service' => \A17\TwillSecurityHeaders\Services\Headers\CrossOriginOpenerPolicy::class,
+        ],
+
+        'cross-origin-resource-policy' => [
+            'available' => true,
+            'type' => 'cross-origin-resource-policy',
+            'form' => ['title' => 'Cross-Origin-Resource-Policy'],
+            'header' => 'Cross-Origin-Resource-Policy',
+            'default' => ['value' => 'same-site'],
+            'service' => \A17\TwillSecurityHeaders\Services\Headers\CrossOriginResourcePolicy::class,
+        ],
+
+        'cross-origin-embedder-policy' => [
+            'available' => true,
+            'type' => 'cross-origin-embedder-policy',
+            'form' => ['title' => 'Cross-Origin-Embedder-Policy'],
+            'header' => 'Cross-Origin-Embedder-Policy',
+            'default' => ['value' => 'require-corp'],
+            'service' => \A17\TwillSecurityHeaders\Services\Headers\CrossOriginEmbedderPolicy::class,
+        ],
+
+        'x-permitted-cross-domain-policies' => [
+            'available' => true,
+            'type' => 'x-permitted-cross-domain-policies',
+            'form' => ['title' => 'X-Permitted-Cross-Domain-Policies'],
+            'header' => 'X-Permitted-Cross-Domain-Policies',
+            'default' => ['value' => 'none'],
+            'service' => \A17\TwillSecurityHeaders\Services\Headers\XPermittedCrossDomainPolicies::class,
+        ],
+
         'expect-ct' => [
             'available' => true,
             'type' => 'expect-ct',

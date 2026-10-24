@@ -14,6 +14,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $unwanted_headers
  * @property bool $csp_generate_nonce
  * @property bool $sri_enabled
+ * @property string|null $cross_origin_opener_policy
+ * @property bool $cross_origin_opener_policy_enabled
+ * @property string|null $cross_origin_resource_policy
+ * @property bool $cross_origin_resource_policy_enabled
+ * @property string|null $cross_origin_embedder_policy
+ * @property bool $cross_origin_embedder_policy_enabled
+ * @property string|null $x_permitted_cross_domain_policies
+ * @property bool $x_permitted_cross_domain_policies_enabled
  */
 class TwillSecurityHeader extends Model
 {
@@ -40,6 +48,14 @@ class TwillSecurityHeader extends Model
         'x_frame_policy_enabled',
         'xss_protection_policy',
         'xss_protection_policy_enabled',
+        'cross_origin_opener_policy',
+        'cross_origin_opener_policy_enabled',
+        'cross_origin_resource_policy',
+        'cross_origin_resource_policy_enabled',
+        'cross_origin_embedder_policy',
+        'cross_origin_embedder_policy_enabled',
+        'x_permitted_cross_domain_policies',
+        'x_permitted_cross_domain_policies_enabled',
         'unwanted_headers',
         'csp_generate_nonce',
         'sri_enabled',
