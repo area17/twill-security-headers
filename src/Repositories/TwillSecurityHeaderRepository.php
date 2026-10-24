@@ -37,11 +37,6 @@ class TwillSecurityHeaderRepository extends ModuleRepository
             'hsts' => Config::string('twill-security-headers.headers.hsts.default.value', ''),
             'csp_block' => Config::string('twill-security-headers.headers.csp.default.block', ''),
             'csp_report_only' => Config::string('twill-security-headers.headers.csp.default.report-only', ''),
-            'expect_ct' => Config::string('twill-security-headers.headers.expect-ct.default.value', ''),
-            'xss_protection_policy' => Config::string(
-                'twill-security-headers.headers.xss-protection-policy.default.value',
-                '',
-            ),
             'x_frame_policy' => Config::string('twill-security-headers.headers.x-frame-policy.default.value', ''),
             'x_content_type_policy' => Config::string(
                 'twill-security-headers.headers.x-content-type-policy.default.value',

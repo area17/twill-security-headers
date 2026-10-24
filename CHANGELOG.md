@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- Expect-CT (browsers no longer support it) and X-XSS-Protection (deprecated; it can create vulnerabilities in old
+  browsers and modern ones ignore it). Their admin fieldsets, config entries, services and middleware are gone, and a
+  migration drops their columns. If you published `config/twill-security-headers.php`, delete the `expect-ct` and
+  `xss-protection-policy` entries.
+
 ### Added
 - Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy, Cross-Origin-Embedder-Policy and
   X-Permitted-Cross-Domain-Policies, each with its admin form, config entry and migration. COOP

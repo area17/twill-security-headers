@@ -84,15 +84,6 @@ return [
             'service' => \A17\TwillSecurityHeaders\Services\Headers\XFrame::class,
         ],
 
-        'xss-protection-policy' => [
-            'available' => true,
-            'type' => 'xss-protection-policy',
-            'form' => ['title' => 'X-XSS-Protection'],
-            'header' => 'X-XSS-Protection',
-            'default' => ['value' => '1; mode=block'],
-            'service' => \A17\TwillSecurityHeaders\Services\Headers\XSSProtection::class,
-        ],
-
         'cross-origin-opener-policy' => [
             'available' => true,
             'type' => 'cross-origin-opener-policy',
@@ -129,14 +120,6 @@ return [
             'service' => \A17\TwillSecurityHeaders\Services\Headers\XPermittedCrossDomainPolicies::class,
         ],
 
-        'expect-ct' => [
-            'available' => true,
-            'type' => 'expect-ct',
-            'form' => ['title' => 'Expect CT'],
-            'header' => 'Expect-CT',
-            'default' => ['value' => 'enforce, max-age=30'],
-            'service' => \A17\TwillSecurityHeaders\Services\Headers\ExpectCT::class,
-        ],
     ],
 
     'unwanted-headers' => ['X-Powered-By', 'server', 'Server'],
