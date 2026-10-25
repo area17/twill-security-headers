@@ -6,7 +6,12 @@ return [
     'middleware' => [
         'inject' => env('TWILL_SECURITY_MIDDLEWARE_INJECTION_ENABLED', true),
 
+        // Send the headers on the Twill admin pages too (X-Frame-Options, nosniff, HSTS, Referrer-Policy…).
         'enabled_inside_twill' => false,
+
+        // Send the Content-Security-Policy on the admin as well. Off by default: Twill's admin runs inline scripts and
+        // styles, so a policy written for the public site would break it. Only used when enabled_inside_twill is on.
+        'csp_inside_twill' => false,
 
         'groups' => [
             [

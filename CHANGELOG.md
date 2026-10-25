@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `middleware.csp_inside_twill` (default `false`). With `middleware.enabled_inside_twill` on, the Twill admin gets every
+  header except the Content-Security-Policy, which Twill's inline scripts and styles would break. Set it to `true` to send
+  the policy there too.
+
+### Changed
+- The CSP nonce is made at the start of each request, and only when the policy asks for one (CSP on, "Generate nonce"
+  checked). Before, one was made at boot whatever the setting, so with the box unchecked the `@vite` script and style tags
+  still carried a nonce the header never named, and a long-lived process (Octane) reused one value for every request.
+  With the box unchecked, no tag carries a nonce and the header has none.
+
+### Fixed
+- `middleware.enabled_inside_twill` was read as a top-level key, so turning it on had no effect: the admin never got any header.
+
 - Every header's admin fieldset now shows a short description and a link to its documentation (MDN, OWASP for
   X-Permitted-Cross-Domain-Policies). They come from `form.description` and `form.docs` in the header's config entry,
   so a published config can change or add them.
