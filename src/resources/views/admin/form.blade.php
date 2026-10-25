@@ -19,6 +19,15 @@
     @endif
 
     <a17-fieldset title="Unwanted headers" id="unwanted-headers" :open="true">
+        <p style="margin-bottom: 1rem;">
+            Headers removed from every response. Use it to stop the site telling visitors what it runs on:
+            <code>Server</code> and <code>X-Powered-By</code> reveal the software and its version, which helps an
+            attacker pick an exploit. Only headers set by the application can be removed here: one added by the web
+            server itself (nginx adds <code>Server</code> after PHP is done) must be turned off in the server
+            configuration.
+            <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Server" target="_blank" rel="noopener noreferrer">Documentation &rarr;</a>
+        </p>
+
         @formField('input', [
             'name' => 'unwanted_headers',
             'label' => 'Unwanted headers',
@@ -28,6 +37,15 @@
 
     @foreach ($form_fields['headers'] as $header)
         <a17-fieldset title="{{ $header['form']['title'] }}" id="id-{{ $header['type'] }}" :open="true">
+            @if (!empty($header['form']['description']))
+                <p style="margin-bottom: 1rem;">
+                    {{ $header['form']['description'] }}
+                    @if (!empty($header['form']['docs']))
+                        <a href="{{ $header['form']['docs'] }}" target="_blank" rel="noopener noreferrer">Documentation &rarr;</a>
+                    @endif
+                </p>
+            @endif
+
             @include('twill-security-headers::admin.form-' . $header['type'])
         </a17-fieldset>
     @endforeach

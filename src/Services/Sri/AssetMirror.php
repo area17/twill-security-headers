@@ -87,6 +87,7 @@ class AssetMirror
         $this->cleanupTemp($fetched->tempPath);
 
         $now = now();
+        $previousHash = $asset->current_hash;
 
         $asset
             ->forceFill([
@@ -111,6 +112,10 @@ class AssetMirror
         // Belt-and-suspenders alongside the SriAsset `saved` model event — explicit so the
         // manifest still updates if a caller suppresses Eloquent events.
         $this->manifest->rebuild();
+
+        if ($hashChanged) {
+            event(new \A17\TwillSecurityHeaders\Events\SriAssetUpdated($asset->refresh(), $previousHash));
+        }
 
         return new FetchOutcome(
             asset: $asset->refresh(),

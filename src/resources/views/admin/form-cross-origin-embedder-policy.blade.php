@@ -1,9 +1,9 @@
 @formField('checkbox', [
-    'name' => 'expect_ct_enabled',
+    'name' => 'cross_origin_embedder_policy_enabled',
     'label' => 'Enabled',
 ])
 
 @formField('input', [
-    'name' => 'expect_ct',
+    'name' => 'cross_origin_embedder_policy',
     'label' => 'Value',
 ])
