@@ -15,7 +15,6 @@ use A17\TwillSecurityHeaders\Services\Sri\Manifest;
 use A17\TwillSecurityHeaders\Services\Sri\SafetyChecker;
 use A17\TwillSecurityHeaders\Services\Sri\TagRenderer;
 use A17\TwillSecurityHeaders\Services\TwillSecurityHeaders;
-use A17\TwillSecurityHeaders\Support\Facades\TwillSecurityHeaders as TwillSecurityHeadersFacade;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Vite as FoundationVite;
 use Illuminate\Support\Facades\Blade;
@@ -78,8 +77,6 @@ class ServiceProvider extends TwillPackageServiceProvider
         );
 
         app()->singleton(TwillSecurityHeaders::class, fn() => new TwillSecurityHeaders());
-
-        TwillSecurityHeadersFacade::configureNonce();
     }
 
     public function registerConfig(): bool

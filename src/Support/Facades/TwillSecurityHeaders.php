@@ -14,6 +14,8 @@ use A17\TwillSecurityHeaders\Services\TwillSecurityHeaders as TwillSecurityHeade
  * @method static Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse middleware(Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response, string|array<int, string> $type = '*')
  * @method static string nonce()
  * @method static void configureNonce()
+ * @method static void prepareNonce()
+ * @method static bool generatesNonce()
  * @method static \Illuminate\Support\Collection<string, mixed> getAvailableHeaders()
  * @method static bool runningOnTwill()
  */

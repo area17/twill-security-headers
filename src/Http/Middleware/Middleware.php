@@ -19,6 +19,9 @@ abstract class Middleware
         Request $request,
         Closure $next,
     ): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse {
+        // before the page is drawn: its script and style tags must carry the nonce the header will name (if there is one)
+        TwillSecurityHeaders::prepareNonce();
+
         $response = $next($request);
 
         if (

@@ -48,6 +48,32 @@ class TwillSecurityHeaders
         return $this->nonce ??= Str::random(32);
     }
 
+    /**
+     * Called at the start of every request (Http/Middleware/Middleware). A nonce is made, and handed to Laravel's
+     * `@vite` tags, only when the policy asks for one (CSP on and "Generate nonce" checked). With it off nothing is
+     * added to any tag and the header carries none, so a cached page and its header always agree.
+     * It starts from a new value each request, so a long-lived process (Octane) never reuses one.
+     */
+    public function prepareNonce(): void
+    {
+        $this->nonce = null;
+
+        if ($this->generatesNonce()) {
+            $this->configureNonce();
+        }
+    }
+
+    public function generatesNonce(): bool
+    {
+        try {
+            $row = app(\A17\TwillSecurityHeaders\Repositories\TwillSecurityHeaderRepository::class)->theOnlyOne();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return (bool) $row->published && (bool) $row->csp_enabled && (bool) $row->csp_generate_nonce;
+    }
+
     public function configureNonce(): void
     {
         $this->configureVite($this->nonce());
