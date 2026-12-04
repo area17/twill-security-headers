@@ -12,6 +12,7 @@ use A17\TwillSecurityHeaders\Console\Commands\SriRebuildManifestCommand;
 use A17\TwillSecurityHeaders\Console\Commands\SriRefreshCommand;
 use A17\TwillSecurityHeaders\Services\Helpers as SriHelpers;
 use A17\TwillSecurityHeaders\Services\Sri\AssetResolver;
+use A17\TwillSecurityHeaders\Services\Sri\DnsResolver;
 use A17\TwillSecurityHeaders\Services\Sri\Manifest;
 use A17\TwillSecurityHeaders\Services\Sri\SafetyChecker;
 use A17\TwillSecurityHeaders\Services\Sri\TagRenderer;
@@ -33,6 +34,13 @@ class ServiceProvider extends TwillPackageServiceProvider
     protected $autoRegisterCapsules = false;
 
     protected Capsule $capsule;
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(DnsResolver::class);
+    }
 
     public function boot(): void
     {

@@ -4,6 +4,8 @@ namespace A17\TwillSecurityHeaders\Http\Requests;
 
 use A17\Twill\Http\Requests\Admin\Request;
 use A17\TwillSecurityHeaders\Models\SriAsset;
+use A17\TwillSecurityHeaders\Services\Sri\AssetFetchException;
+use A17\TwillSecurityHeaders\Services\Sri\UrlGuard;
 use Illuminate\Validation\Rule;
 use A17\TwillSecurityHeaders\Support\Permissions;
 use Illuminate\Support\Facades\Gate;
@@ -51,11 +53,29 @@ class SriAssetRequest extends Request
     }
 
     /**
-     * @return array<int, string>
+     * @return array<int, string|\Closure>
      */
     protected function urlRules(): array
     {
-        return ['required', 'url', 'starts_with:https://', 'max:2048'];
+        return [
+            'required',
+            'url',
+            'starts_with:https://',
+            'max:2048',
+            function (string $attribute, mixed $value, \Closure $fail): void {
+                if (!is_string($value)) {
+                    $fail('The upstream URL must be a string.');
+
+                    return;
+                }
+
+                try {
+                    UrlGuard::check($value);
+                } catch (AssetFetchException $e) {
+                    $fail($e->getMessage());
+                }
+            },
+        ];
     }
 
     /**

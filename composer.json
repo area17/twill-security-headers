@@ -5,6 +5,7 @@
   "license": "Apache-2.0",
   "require": {
     "php": ">=8.2",
+    "ext-curl": "*",
     "area17/twill": "^3.0"
   },
   "require-dev": {

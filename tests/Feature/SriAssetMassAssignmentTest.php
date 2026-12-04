@@ -4,10 +4,12 @@ namespace A17\TwillSecurityHeaders\Tests\Feature;
 
 use A17\TwillSecurityHeaders\Models\SriAsset;
 use A17\TwillSecurityHeaders\Services\Sri\AssetMirror;
+use A17\TwillSecurityHeaders\Services\Sri\DnsResolver;
 use A17\TwillSecurityHeaders\Tests\TestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Orchestra\Testbench\Attributes\DefineEnvironment;
 
 class SriAssetMassAssignmentTest extends TestCase
@@ -123,6 +125,10 @@ class SriAssetMassAssignmentTest extends TestCase
     #[DefineEnvironment("sriEnabled")]
     public function test_mirror_still_promotes_with_force_fill(): void
     {
+        $dns = Mockery::mock(DnsResolver::class);
+        $dns->shouldReceive("resolve")->andReturn(["93.184.216.34"]);
+        app()->instance(DnsResolver::class, $dns);
+
         Storage::fake("public");
         Http::fake([self::UPSTREAM => Http::response("console.log(1);")]);
 
