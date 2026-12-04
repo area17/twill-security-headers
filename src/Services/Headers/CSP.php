@@ -11,17 +11,25 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CSP extends Header
 {
-    public function setHeaders(Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response, array $header): void
-    {
+    public function setHeaders(
+        Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
+        array $header,
+    ): void {
         if (!$this->enabled($header)) {
             return;
         }
 
-        if (filled($header = $this->sanitizeHeaderString($this->securityHeaders->csp_block))) {
+        if (
+            filled($header = $this->sanitizeHeaderString($this->securityHeaders->csp_block)) &&
+            !$this->shouldKeep($response, 'Content-Security-Policy')
+        ) {
             $response->headers->set('Content-Security-Policy', $this->addNonce($header));
         }
 
-        if (filled($header = $this->sanitizeHeaderString($this->securityHeaders->csp_report_only))) {
+        if (
+            filled($header = $this->sanitizeHeaderString($this->securityHeaders->csp_report_only)) &&
+            !$this->shouldKeep($response, 'Content-Security-Policy-Report-Only')
+        ) {
             $response->headers->set('Content-Security-Policy-Report-Only', $this->addNonce($header));
         }
     }

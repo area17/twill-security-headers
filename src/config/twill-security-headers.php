@@ -21,6 +21,9 @@ return [
         // styles, so a policy written for the public site would break it. Only used when enabled_inside_twill is on.
         'csp_inside_twill' => false,
 
+        // On: a header the app already set on the response is left alone. Off: the package replaces it.
+        'keep_existing' => filter_var(env('TWILL_SECURITY_HEADERS_KEEP_EXISTING', false), FILTER_VALIDATE_BOOL),
+
         'groups' => [
             [
                 'group' => 'web',

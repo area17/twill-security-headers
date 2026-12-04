@@ -38,6 +38,10 @@ class Header
             return;
         }
 
+        if ($this->shouldKeep($response, $headerName)) {
+            return;
+        }
+
         if (is_string($responseHeader)) {
             $response->headers->set($headerName, $responseHeader);
 
@@ -47,6 +51,14 @@ class Header
         if (is_array($responseHeader)) {
             $response->headers->set($headerName, array_values(array_filter($responseHeader, 'is_string')));
         }
+    }
+
+    protected function shouldKeep(
+        Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
+        string $name,
+    ): bool {
+        return config()->boolean('twill-security-headers.middleware.keep_existing', false) &&
+            filled($response->headers->get($name));
     }
 
     /**
@@ -88,7 +100,7 @@ class Header
         return Str::snake(Str::camel($string));
     }
 
-    public function sanitizeHeaderString(string|null $header): string|null
+    public function sanitizeHeaderString(?string $header): ?string
     {
         if (!is_string($header)) {
             return $header;
