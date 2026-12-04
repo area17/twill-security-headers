@@ -26,5 +26,8 @@ jobs:
       - name: Install dependencies
         run: composer update --prefer-stable --no-interaction --no-progress --no-scripts ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
 
+      - name: Show resolved versions
+        run: composer show laravel/framework area17/twill orchestra/testbench
+
       - name: Run tests
         run: vendor/bin/phpunit

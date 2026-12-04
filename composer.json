@@ -4,14 +4,15 @@
   "homepage": "https://github.com/area17/twill-security-headers",
   "license": "Apache-2.0",
   "require": {
-    "php": ">=8.2",
+    "php": "^8.2",
     "ext-curl": "*",
-    "area17/twill": "^3.0"
+    "area17/twill": "^3.3",
+    "laravel/framework": "^11.0 || ^12.0 || ^13.0"
   },
   "require-dev": {
       "larastan/larastan": "^3.0",
       "phpstan/phpstan": "^2.0",
-      "orchestra/testbench": "^9.0 || ^10.0",
+      "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
       "friendsofphp/php-cs-fixer": "^3.0",
     "laravel/dusk": "^8.0"
   },
