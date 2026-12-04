@@ -68,6 +68,7 @@ return [
             ],
             'header' => 'Strict-Transport-Security',
             'default' => ['value' => 'max-age=31536000; includeSubDomains'],
+            'environments' => ['production'],
             'service' => \A17\TwillSecurityHeaders\Services\Headers\HSTS::class,
         ],
 
