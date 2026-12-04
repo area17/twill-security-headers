@@ -5,7 +5,7 @@ return [
 
     'permissions' => [
         // On: only users allowed by the ability below can use the package's admin screens. Off: Twill's own access rules.
-        'gated' => env('TWILL_SECURITY_HEADERS_GATED', true),
+        'gated' => !in_array(env('TWILL_SECURITY_HEADERS_GATED', true), [false, '0', 'off', 'no'], true),
 
         // Gate ability checked on every action. Default rule: published superadmin. Define it in your app to override.
         'ability' => 'manage-twill-security-headers',
@@ -198,7 +198,7 @@ return [
 
         // When no SafetyChecker is registered, a changed upstream hash is parked as
         // pending_review for an admin. Set to true to promote such changes unchecked.
-        'promote_without_checker' => env('TWILL_SRI_PROMOTE_WITHOUT_CHECKER', false),
+        'promote_without_checker' => filter_var(env('TWILL_SRI_PROMOTE_WITHOUT_CHECKER', false), FILTER_VALIDATE_BOOL),
 
         // Manifest is a write-through cache for AssetResolver — avoids one DB query per
         // unique alias per request. Path is relative to the configured disk.
@@ -208,7 +208,7 @@ return [
         // Laravel's `Vite::useIntegrityKey(...)` so the admin checkbox also controls
         // SRI on Vite-built assets (your bundle). Set to false if you want to manage
         // Vite integrity yourself in your AppServiceProvider.
-        'auto_configure_vite' => env('TWILL_SRI_AUTO_CONFIGURE_VITE', true),
+        'auto_configure_vite' => !in_array(env('TWILL_SRI_AUTO_CONFIGURE_VITE', true), [false, '0', 'off', 'no'], true),
 
         // Manifest key Laravel's Vite helper reads the integrity hash from. Matches
         // the default in vite-plugin-laravel; only change if your build customizes it.
