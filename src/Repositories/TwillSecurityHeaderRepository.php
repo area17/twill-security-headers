@@ -47,10 +47,23 @@ class TwillSecurityHeaderRepository extends ModuleRepository
                 'twill-security-headers.headers.permissions-policy.default.value',
                 '',
             ),
-            'cross_origin_opener_policy' => Config::string('twill-security-headers.headers.cross-origin-opener-policy.default.value', ''),
-            'cross_origin_resource_policy' => Config::string('twill-security-headers.headers.cross-origin-resource-policy.default.value', ''),
-            'cross_origin_embedder_policy' => Config::string('twill-security-headers.headers.cross-origin-embedder-policy.default.value', ''),
-            'x_permitted_cross_domain_policies' => Config::string('twill-security-headers.headers.x-permitted-cross-domain-policies.default.value', ''),
+            'cross_origin_opener_policy_enabled' => true,
+            'cross_origin_opener_policy' => Config::string(
+                'twill-security-headers.headers.cross-origin-opener-policy.default.value',
+                '',
+            ),
+            'cross_origin_resource_policy' => Config::string(
+                'twill-security-headers.headers.cross-origin-resource-policy.default.value',
+                '',
+            ),
+            'cross_origin_embedder_policy' => Config::string(
+                'twill-security-headers.headers.cross-origin-embedder-policy.default.value',
+                '',
+            ),
+            'x_permitted_cross_domain_policies' => Config::string(
+                'twill-security-headers.headers.x-permitted-cross-domain-policies.default.value',
+                '',
+            ),
             'unwanted_headers' => implode(
                 ',',
                 array_filter(Config::array('twill-security-headers.unwanted-headers', []), 'is_string'),
