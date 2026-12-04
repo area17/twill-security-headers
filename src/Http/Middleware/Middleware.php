@@ -19,8 +19,12 @@ abstract class Middleware
         Request $request,
         Closure $next,
     ): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse {
+        $excluded = $this->isExcluded($request);
+
         // before the page is drawn: its script and style tags must carry the nonce the header will name (if there is one)
-        TwillSecurityHeaders::prepareNonce();
+        if (!$excluded) {
+            TwillSecurityHeaders::prepareNonce();
+        }
 
         $response = $next($request);
 
@@ -37,7 +41,24 @@ abstract class Middleware
             );
         }
 
-        return TwillSecurityHeaders::middleware($response, $this->type);
+        return $excluded ? $response : TwillSecurityHeaders::middleware($response, $this->type);
+    }
+
+    protected function isExcluded(Request $request): bool
+    {
+        $except = config('twill-security-headers.middleware.except', []);
+
+        if (!is_array($except)) {
+            return false;
+        }
+
+        foreach ($except as $entry) {
+            if (is_string($entry) && $entry !== '' && ($request->routeIs($entry) || $request->is($entry))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function middleware(

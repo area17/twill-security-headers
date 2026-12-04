@@ -17,6 +17,9 @@ return [
         // Send the headers on the Twill admin pages too (X-Frame-Options, nosniff, HSTS, Referrer-Policy…).
         'enabled_inside_twill' => false,
 
+        // Requests left alone (no headers, no nonce): route names or paths, `*` wildcards allowed.
+        'except' => [],
+
         // Send the Content-Security-Policy on the admin as well. Off by default: Twill's admin runs inline scripts and
         // styles, so a policy written for the public site would break it. Only used when enabled_inside_twill is on.
         'csp_inside_twill' => false,
