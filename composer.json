@@ -22,6 +22,11 @@
       "src/Support/helpers.php"
     ]
   },
+  "autoload-dev": {
+    "psr-4": {
+      "A17\\TwillSecurityHeaders\\Tests\\": "tests/"
+    }
+  },
   "extra": {
     "laravel": {
       "providers": [
@@ -30,6 +35,7 @@
     }
   },
   "scripts": {
+      "test": "vendor/bin/phpunit",
       "post-autoload-dump": [
           "npx husky install"
       ]
