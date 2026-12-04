@@ -2,6 +2,7 @@
 
 namespace A17\TwillSecurityHeaders\Http\Controllers;
 
+use A17\TwillSecurityHeaders\Support\Permissions;
 use Illuminate\Support\Str;
 use Illuminate\Http\RedirectResponse;
 use A17\Twill\Models\Contracts\TwillModelContract;
@@ -16,6 +17,13 @@ class TwillSecurityHeaderController extends ModuleController
     protected $titleColumnKey = 'site_key';
 
     protected $indexOptions = ['edit' => false];
+
+    protected function setUpController(): void
+    {
+        if (Permissions::gated()) {
+            $this->middleware('can:' . Permissions::ability());
+        }
+    }
 
     public function redirectToEdit(TwillSecurityHeaderRepository $repository): RedirectResponse
     {

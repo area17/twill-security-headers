@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property bool $published
+ * @property bool $csp_enabled
  * @property string $csp_block
  * @property string $csp_report_only
  * @property string $unwanted_headers

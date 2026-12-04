@@ -3,7 +3,6 @@
 namespace A17\TwillSecurityHeaders\Tests\Feature;
 
 use A17\TwillSecurityHeaders\Tests\TestCase;
-use A17\TwillSecurityHeaders\Models\TwillSecurityHeader;
 use A17\TwillSecurityHeaders\Repositories\TwillSecurityHeaderRepository;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -27,9 +26,7 @@ class HarnessTest extends TestCase
     {
         $this->actingAsTwillUser(true);
 
-        $id = (new TwillSecurityHeaderRepository(
-            new TwillSecurityHeader(),
-        ))->theOnlyOne()->id;
+        $id = app(TwillSecurityHeaderRepository::class)->theOnlyOne()->id;
         $url = route("twill.twillSecurityHeaders.edit", [
             "twillSecurityHeader" => $id,
         ]);

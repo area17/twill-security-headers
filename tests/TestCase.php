@@ -22,17 +22,16 @@ abstract class TestCase extends OrchestraTestCase
         parent::setUp();
 
         // Without a manifest every Twill admin view throws; with `{}` twillAsset() falls back to plain paths.
-        File::ensureDirectoryExists(dirname($this->manifestPath()));
-        File::put($this->manifestPath(), "{}");
+        // The path is shared by every phpunit process using this skeleton, so it is never deleted
+        // (a parallel run would lose it mid-test) and written atomically only when absent.
+        if (!File::exists($this->manifestPath())) {
+            File::ensureDirectoryExists(dirname($this->manifestPath()));
+            $tmp = $this->manifestPath() . "." . getmypid() . ".tmp";
+            File::put($tmp, "{}");
+            rename($tmp, $this->manifestPath());
+        }
 
         Http::preventStrayRequests();
-    }
-
-    protected function tearDown(): void
-    {
-        File::delete($this->manifestPath());
-
-        parent::tearDown();
     }
 
     protected function manifestPath(): string
@@ -69,26 +68,47 @@ abstract class TestCase extends OrchestraTestCase
         $config->set("twill-security-headers.enabled", true);
     }
 
-    protected function makeUser(bool $superAdmin = true): User
-    {
+    private static int $userCounter = 0;
+
+    /**
+     * With permissions-management on, `role` is a relation: a non-superadmin has
+     * `is_superadmin` = false and no role row. Otherwise `role` is a plain string.
+     */
+    protected function makeUser(
+        bool $superAdmin = true,
+        ?string $email = null,
+        ?string $role = null,
+    ): User {
+        $role ??= $superAdmin ? "SUPERADMIN" : "PUBLISHER";
+        $attributes = [
+            "name" => $superAdmin ? "Super Admin" : ucfirst(strtolower($role)),
+            "email" =>
+                $email ??
+                strtolower($role) .
+                    "-" .
+                    ++self::$userCounter .
+                    "@example.test",
+            "password" => bcrypt("secret"),
+            "published" => true,
+        ];
+
+        if (config("twill.enabled.permissions-management")) {
+            $attributes["is_superadmin"] = $superAdmin;
+        } else {
+            $attributes["role"] = $role;
+        }
+
         $user = new User();
-        $user
-            ->forceFill([
-                "name" => $superAdmin ? "Super Admin" : "Publisher",
-                "email" =>
-                    ($superAdmin ? "super" : "publisher") . "@example.test",
-                "password" => bcrypt("secret"),
-                "published" => true,
-                "role" => $superAdmin ? "SUPERADMIN" : "PUBLISHER",
-            ])
-            ->save();
+        $user->forceFill($attributes)->save();
 
         return $user;
     }
 
-    protected function actingAsTwillUser(bool $superAdmin = true): User
-    {
-        $user = $this->makeUser($superAdmin);
+    protected function actingAsTwillUser(
+        bool $superAdmin = true,
+        ?string $role = null,
+    ): User {
+        $user = $this->makeUser($superAdmin, null, $role);
         $this->actingAs($user, "twill_users");
 
         return $user;
