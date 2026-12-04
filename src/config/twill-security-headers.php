@@ -193,6 +193,10 @@ return [
 
         'path_prefix' => 'sri',
 
+        // When no SafetyChecker is registered, a changed upstream hash is parked as
+        // pending_review for an admin. Set to true to promote such changes unchecked.
+        'promote_without_checker' => env('TWILL_SRI_PROMOTE_WITHOUT_CHECKER', false),
+
         // Manifest is a write-through cache for AssetResolver — avoids one DB query per
         // unique alias per request. Path is relative to the configured disk.
         'manifest_path' => 'sri/manifest.json',
