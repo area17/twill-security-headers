@@ -6,6 +6,7 @@ use Illuminate\Http\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use A17\TwillSecurityHeaders\Services\Helpers;
+use A17\TwillSecurityHeaders\Support\Facades\TwillSecurityHeaders;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -15,6 +16,15 @@ class CSP extends Header
         Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
         array $header,
     ): void {
+        if (
+            TwillSecurityHeaders::runningOnTwill() &&
+            !config()->boolean('twill-security-headers.middleware.csp_inside_twill', false)
+        ) {
+            $this->setAdminHeader($response);
+
+            return;
+        }
+
         if (!$this->enabled($header)) {
             return;
         }
@@ -32,6 +42,24 @@ class CSP extends Header
         ) {
             $response->headers->set('Content-Security-Policy-Report-Only', $this->addNonce($header));
         }
+    }
+
+    protected function setAdminHeader(
+        Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
+    ): void {
+        $policy = config('twill-security-headers.middleware.admin_csp');
+
+        if (!$this->securityHeaders->published || !is_string($policy)) {
+            return;
+        }
+
+        $policy = $this->sanitizeHeaderString($policy);
+
+        if (blank($policy) || $this->shouldKeep($response, 'Content-Security-Policy')) {
+            return;
+        }
+
+        $response->headers->set('Content-Security-Policy', $policy);
     }
 
     public function addNonce(string $header): string

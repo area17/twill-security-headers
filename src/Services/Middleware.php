@@ -55,11 +55,6 @@ trait Middleware
             $headers = $headers->only(is_array($type) ? $type : [$type]);
         }
 
-        // inside Twill every header but the CSP (the admin needs inline scripts and styles), unless asked for
-        if ($this->runningOnTwill() && !$this->config('middleware.csp_inside_twill')) {
-            $headers = $headers->reject(fn(mixed $header): bool => is_array($header) && ($header['type'] ?? null) === 'csp');
-        }
-
         return $headers;
     }
 
