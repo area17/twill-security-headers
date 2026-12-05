@@ -58,7 +58,8 @@ return [
             ],
             'header' => 'Content-Security-Policy',
             'default' => [
-                'block' => "default-src 'self'; img-src https://*; child-src 'none';",
+                'block' =>
+                    "default-src 'self'; img-src https://*; child-src 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';",
                 'report-only' => "object-src 'none';",
             ],
             'service' => \A17\TwillSecurityHeaders\Services\Headers\CSP::class,
@@ -106,7 +107,7 @@ return [
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy',
             ],
             'header' => 'Referrer-Policy',
-            'default' => ['value' => 'no-referrer-when-downgrade'],
+            'default' => ['value' => 'strict-origin-when-cross-origin'],
             'service' => \A17\TwillSecurityHeaders\Services\Headers\ReferrerPolicy::class,
         ],
 
