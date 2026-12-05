@@ -13,6 +13,9 @@ use A17\TwillSecurityHeaders\Repositories\TwillSecurityHeaderRepository;
 
 class Header
 {
+    /** Every C0 control character and DEL except tab (0x09). Shared by request validation and runtime stripping. */
+    public const CONTROL_CHARACTERS = '/[\x00-\x08\x0A-\x1F\x7F]/';
+
     protected TwillSecurityHeader $securityHeaders;
 
     public function __construct()
@@ -43,13 +46,19 @@ class Header
         }
 
         if (is_string($responseHeader)) {
-            $response->headers->set($headerName, $responseHeader);
+            $response->headers->set($headerName, $this->sanitizeHeaderString($responseHeader));
 
             return;
         }
 
         if (is_array($responseHeader)) {
-            $response->headers->set($headerName, array_values(array_filter($responseHeader, 'is_string')));
+            $response->headers->set(
+                $headerName,
+                array_map(
+                    fn(string $value): string => $this->stripControlCharacters($value),
+                    array_values(array_filter($responseHeader, 'is_string')),
+                ),
+            );
         }
     }
 
@@ -106,6 +115,11 @@ class Header
             return $header;
         }
 
-        return str_replace(["\n", "\r"], '', $header);
+        return $this->stripControlCharacters($header);
+    }
+
+    private function stripControlCharacters(string $value): string
+    {
+        return preg_replace(self::CONTROL_CHARACTERS, '', $value) ?? '';
     }
 }
