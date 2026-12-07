@@ -1,5 +1,7 @@
 # Subresource Integrity (SRI) Monitoring — Design
 
+> Original design notes. Where they differ, the README wins: `scanner_profile` is no longer used (the safety checker decides), a change with no checker is held unless `sri.promote_without_checker` is on, `pending_review` rows keep serving the old file, and fetches only reach hosts in `sri.allowed_hosts`.
+
 ## Why
 
 Static `integrity="sha384-…"` attributes pin a CDN asset to one hash. That blocks supply-chain tampering — and breaks the page the moment the upstream legitimately updates. For third-party JS/CSS we depend on (jQuery, Stripe.js, htmx, **GTM**, etc.), the right trade-off is:

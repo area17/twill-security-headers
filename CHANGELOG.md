@@ -7,12 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **Gate (F1).** Headers and SRI modules need the `manage-twill-security-headers` ability (`permissions.ability`), default published superadmin. Checked in both form requests and as controller middleware on every action. `permissions.gated` / `TWILL_SECURITY_HEADERS_GATED=false` turns it off (only for `false`, `0`, `off`, `no`); that lets any Twill user edit the CSP and SRI URLs. Upgrade: non-superadmins get 403; define your own ability to let them in.
+- **SRI mass assignment (F2).** `SriAsset` is fillable only for form fields; hash, path and status cannot be posted.
+- **SRI SSRF guard (F3).** Fetches only hosts in `sri.allowed_hosts` (empty: all refused), https, port 443, no credentials, no IP literals, no redirects; every resolved address must be public (NAT64 and similar fail closed); the address is pinned and proxies are ignored. Requires `ext-curl`. Upgrade: list your hosts; rows with an unlisted host go to `error` on the next poll.
+- **SRI changes held (F4).** With no safety checker, a changed file is held as `pending_review` and the old file keeps being served. `sri.promote_without_checker` (default `false`) restores auto-promotion.
+- **HSTS (F6).** Sent only on secure requests in `headers.hsts.environments` (default `production`). Behind a load balancer the app must trust the proxy for `isSecure()`.
+- **Header value validation (F10).** CR/LF, NUL and control characters refused, length caps, `Set-Cookie` and `Content-Security-Policy` cannot be unwanted headers.
+- **Safer defaults (F8).** Referrer-Policy `strict-origin-when-cross-origin`; CSP default adds `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'self'`. New rows only.
+- **COOP (F9).** The migration now leaves Cross-Origin-Opener-Policy off for existing rows; new rows start on.
+
 ### Added
-- `middleware.csp_inside_twill` (default `false`). With `middleware.enabled_inside_twill` on, the Twill admin gets every
-  header except the Content-Security-Policy, which Twill's inline scripts and styles would break. Set it to `true` to send
-  the policy there too.
+- `middleware.keep_existing` (default `false`, `TWILL_SECURITY_HEADERS_KEEP_EXISTING`): keep a header already on the response. If the app's own CSP wins, the package nonce is not in it.
+- `middleware.admin_csp`: CSP sent inside Twill (default `frame-ancestors 'self'; object-src 'none'; base-uri 'self'`). Missing or empty: none.
+- `middleware.except`: route names or paths the package skips entirely.
+- `middleware.csp_inside_twill` (default `false`).
 
 ### Changed
+- Requires Laravel 11 or newer, PHP `^8.2`, `ext-curl`.
+- The settings row is loaded once per request. If the read fails (table missing), the request goes out with no package headers and the error is reported once per request.
+- A published config keeps its old nested arrays (shallow merge): copy the new keys (`middleware.admin_csp`, `middleware.except`, `middleware.keep_existing`, `headers.hsts.environments`, `sri.allowed_hosts`). `permissions` is a new top-level key, so the package's whole array applies.
+- Env booleans: `gated` and `auto_configure_vite` turn off only for explicit `false`, `0`, `off`, `no`; `keep_existing` and `promote_without_checker` are on only for a true value.
 - The CSP nonce is made at the start of each request, and only when the policy asks for one (CSP on, "Generate nonce"
   checked). Before, one was made at boot whatever the setting, so with the box unchecked the `@vite` script and style tags
   still carried a nonce the header never named, and a long-lived process (Octane) reused one value for every request.
@@ -20,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `middleware.enabled_inside_twill` was read as a top-level key, so turning it on had no effect: the admin never got any header.
+- `security_headers()` returns the shared service instance (same as the facade), so it sees the per-request reset under Octane; the `security-headers` container alias is removed (anyone calling `app('security-headers')` gets a `BindingResolutionException`).
 
 - Every header's admin fieldset now shows a short description and a link to its documentation (MDN, OWASP for
   X-Permitted-Cross-Domain-Policies). They come from `form.description` and `form.docs` in the header's config entry,
@@ -33,8 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy, Cross-Origin-Embedder-Policy and
-  X-Permitted-Cross-Domain-Policies, each with its admin form, config entry and migration. COOP
-  (`same-origin`) and X-Permitted-Cross-Domain-Policies (`none`) start enabled; CORP and COEP start disabled.
+  X-Permitted-Cross-Domain-Policies, each with its admin form, config entry and migration. X-Permitted-Cross-Domain-Policies (`none`) starts enabled; CORP and COEP start disabled. COOP (`same-origin`) is on for new rows only and off for existing installs after migrate.
   Run `php artisan migrate`, and add the four entries to a published `config/twill-security-headers.php`
   (a published `headers` array replaces the package's).
 
