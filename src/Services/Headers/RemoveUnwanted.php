@@ -15,11 +15,11 @@ class RemoveUnwanted extends Header
 
     public function remove(Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response): void
     {
-        if (!$this->securityHeaders->published) {
+        if (!$this->getModel()->published) {
             return;
         }
 
-        collect(explode(',', $this->securityHeaders->unwanted_headers))
+        collect(explode(',', $this->getModel()->unwanted_headers))
             ->map(fn($header) => trim($header))
             ->filter()
             ->reject(fn($header) => in_array(strtolower($header), self::NEVER_REMOVABLE, true))

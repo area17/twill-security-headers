@@ -12,6 +12,7 @@ use A17\TwillSecurityHeaders\Services\TwillSecurityHeaders as TwillSecurityHeade
 
 /**
  * @method static Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse middleware(Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response, string|array<int, string> $type = '*')
+ * @method static \A17\TwillSecurityHeaders\Models\TwillSecurityHeader|null current()
  * @method static string nonce()
  * @method static void configureNonce()
  * @method static void prepareNonce()

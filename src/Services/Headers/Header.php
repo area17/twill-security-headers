@@ -9,19 +9,11 @@ use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use A17\TwillSecurityHeaders\Models\TwillSecurityHeader;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use A17\TwillSecurityHeaders\Repositories\TwillSecurityHeaderRepository;
 
 class Header
 {
     /** Every C0 control character and DEL except tab (0x09). Shared by request validation and runtime stripping. */
     public const CONTROL_CHARACTERS = '/[\x00-\x08\x0A-\x1F\x7F]/';
-
-    protected TwillSecurityHeader $securityHeaders;
-
-    public function __construct()
-    {
-        $this->securityHeaders = $this->getModel();
-    }
 
     /**
      * @param  array<string, mixed>  $header
@@ -81,12 +73,13 @@ class Header
             return null;
         }
 
-        return $this->securityHeaders->{$this->snake($type)};
+        return $this->getModel()->{$this->snake($type)};
     }
 
     public function getModel(): TwillSecurityHeader
     {
-        return app(TwillSecurityHeaderRepository::class)->theOnlyOne();
+        return \A17\TwillSecurityHeaders\Support\Facades\TwillSecurityHeaders::current() ??
+            throw new \RuntimeException('Twill security headers settings row is not available.');
     }
 
     /**
@@ -100,8 +93,7 @@ class Header
             return false;
         }
 
-        return (bool) $this->securityHeaders->published &&
-            (bool) $this->securityHeaders->{$this->snake($type) . '_enabled'};
+        return (bool) $this->getModel()->published && (bool) $this->getModel()->{$this->snake($type) . '_enabled'};
     }
 
     public function snake(string $string): string

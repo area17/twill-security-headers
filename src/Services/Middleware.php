@@ -19,6 +19,11 @@ trait Middleware
         Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
         string|array $types = '*',
     ): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse {
+        // Settings could not be read: fail open, the response goes out untouched.
+        if ($this->current() === null) {
+            return $response;
+        }
+
         if ($this->config('middleware.enabled_inside_twill') || !$this->runningOnTwill()) {
             $normalizedTypes = is_array($types) ? array_values(array_filter($types, 'is_string')) : $types;
 

@@ -15,15 +15,17 @@ class TwillSecurityHeaders
     use Config;
     use Middleware;
 
-    protected array|null $config = null;
+    protected ?array $config = null;
 
-    protected bool|null $isConfigured = null;
+    protected ?bool $isConfigured = null;
 
-    protected bool|null $protected = null;
+    protected ?bool $protected = null;
 
-    protected TwillSecurityHeadersModel|null $current = null;
+    protected ?TwillSecurityHeadersModel $current = null;
 
-    protected string|null $nonce = null;
+    protected bool $currentLoaded = false;
+
+    protected ?string $nonce = null;
 
     public function runningOnTwill(): bool
     {
@@ -57,21 +59,41 @@ class TwillSecurityHeaders
     public function prepareNonce(): void
     {
         $this->nonce = null;
+        $this->current = null;
+        $this->currentLoaded = false;
 
         if ($this->generatesNonce()) {
             $this->configureNonce();
         }
     }
 
-    public function generatesNonce(): bool
+    /**
+     * The settings row, read once per request (reset in prepareNonce). A failed read is reported once, remembered for
+     * the request, and returns null: callers then leave the response untouched (fail open).
+     */
+    public function current(): ?TwillSecurityHeadersModel
     {
-        try {
-            $row = app(\A17\TwillSecurityHeaders\Repositories\TwillSecurityHeaderRepository::class)->theOnlyOne();
-        } catch (\Throwable) {
-            return false;
+        if (!$this->currentLoaded) {
+            $this->currentLoaded = true;
+
+            try {
+                $this->current = app(
+                    \A17\TwillSecurityHeaders\Repositories\TwillSecurityHeaderRepository::class,
+                )->theOnlyOne();
+            } catch (\Throwable $e) {
+                $this->current = null;
+                report($e);
+            }
         }
 
-        return (bool) $row->published && (bool) $row->csp_enabled && (bool) $row->csp_generate_nonce;
+        return $this->current;
+    }
+
+    public function generatesNonce(): bool
+    {
+        $row = $this->current();
+
+        return $row !== null && (bool) $row->published && (bool) $row->csp_enabled && (bool) $row->csp_generate_nonce;
     }
 
     public function configureNonce(): void

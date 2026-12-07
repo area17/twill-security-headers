@@ -30,14 +30,14 @@ class CSP extends Header
         }
 
         if (
-            filled($header = $this->sanitizeHeaderString($this->securityHeaders->csp_block)) &&
+            filled($header = $this->sanitizeHeaderString($this->getModel()->csp_block)) &&
             !$this->shouldKeep($response, 'Content-Security-Policy')
         ) {
             $response->headers->set('Content-Security-Policy', $this->addNonce($header));
         }
 
         if (
-            filled($header = $this->sanitizeHeaderString($this->securityHeaders->csp_report_only)) &&
+            filled($header = $this->sanitizeHeaderString($this->getModel()->csp_report_only)) &&
             !$this->shouldKeep($response, 'Content-Security-Policy-Report-Only')
         ) {
             $response->headers->set('Content-Security-Policy-Report-Only', $this->addNonce($header));
@@ -49,7 +49,7 @@ class CSP extends Header
     ): void {
         $policy = config('twill-security-headers.middleware.admin_csp');
 
-        if (!$this->securityHeaders->published || !is_string($policy)) {
+        if (!$this->getModel()->published || !is_string($policy)) {
             return;
         }
 
@@ -64,7 +64,7 @@ class CSP extends Header
 
     public function addNonce(string $header): string
     {
-        if (!$this->securityHeaders->csp_generate_nonce) {
+        if (!$this->getModel()->csp_generate_nonce) {
             return $header;
         }
 
