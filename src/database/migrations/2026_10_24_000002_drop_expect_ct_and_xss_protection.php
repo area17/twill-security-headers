@@ -12,7 +12,12 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('twill_sec_head', function (Blueprint $table) {
-            $table->dropColumn(['expect_ct_enabled', 'expect_ct', 'xss_protection_policy_enabled', 'xss_protection_policy']);
+            $table->dropColumn([
+                'expect_ct_enabled',
+                'expect_ct',
+                'xss_protection_policy_enabled',
+                'xss_protection_policy',
+            ]);
         });
     }
 
