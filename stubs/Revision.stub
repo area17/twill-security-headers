@@ -1,0 +1,11 @@
+<?php
+
+namespace A17\Twill\Models;
+
+class Revision extends \Illuminate\Database\Eloquent\Model
+{
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\Illuminate\Database\Eloquent\Model, $this>
+     */
+    public function user() {}
+}

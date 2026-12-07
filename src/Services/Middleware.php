@@ -19,6 +19,11 @@ trait Middleware
         Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
         string|array $types = '*',
     ): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse {
+        // Settings could not be read: fail open, the response goes out untouched.
+        if ($this->current() === null) {
+            return $response;
+        }
+
         if ($this->config('middleware.enabled_inside_twill') || !$this->runningOnTwill()) {
             $normalizedTypes = is_array($types) ? array_values(array_filter($types, 'is_string')) : $types;
 
@@ -53,11 +58,6 @@ trait Middleware
 
         if ($type !== '*') {
             $headers = $headers->only(is_array($type) ? $type : [$type]);
-        }
-
-        // inside Twill every header but the CSP (the admin needs inline scripts and styles), unless asked for
-        if ($this->runningOnTwill() && !$this->config('middleware.csp_inside_twill')) {
-            $headers = $headers->reject(fn(mixed $header): bool => is_array($header) && ($header['type'] ?? null) === 'csp');
         }
 
         return $headers;

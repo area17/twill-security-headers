@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\Http;
 
 class AssetFetcher
 {
+    public function __construct(protected UrlGuard $guard)
+    {
+    }
+
     public function fetch(SriAsset $asset): FetchedAsset
     {
         $url = $asset->upstream_url;
@@ -16,7 +20,24 @@ class AssetFetcher
         $tempPath = $this->makeTempPath($asset);
 
         try {
-            $response = Http::timeout(Config::integer('twill-security-headers.sri.http_timeout', 15))
+            [$host, $ip] = $this->guard->resolve($url);
+        } catch (AssetFetchException $e) {
+            $this->cleanup($tempPath);
+            throw $e;
+        }
+
+        $pinned = str_contains($ip, ':') ? "[{$ip}]" : $ip;
+
+        try {
+            $response = Http::withOptions([
+                'allow_redirects' => false,
+                'proxy' => '',
+                'curl' => [
+                    CURLOPT_RESOLVE => ["{$host}:443:{$pinned}"],
+                    CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+                ],
+            ])
+                ->timeout(Config::integer('twill-security-headers.sri.http_timeout', 15))
                 ->retry(
                     Config::integer('twill-security-headers.sri.http_retries', 2),
                     Config::integer('twill-security-headers.sri.http_retry_delay_ms', 500),

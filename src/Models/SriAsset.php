@@ -6,6 +6,7 @@ use A17\Twill\Models\Behaviors\HasPosition;
 use A17\Twill\Models\Behaviors\Sortable;
 use A17\Twill\Models\Model;
 use A17\TwillSecurityHeaders\Services\Sri\Manifest;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
@@ -52,6 +53,9 @@ class SriAsset extends Model implements Sortable
     public const STATUS_BLOCKED = 'blocked';
     public const STATUS_ERROR = 'error';
 
+    /** @var list<string> */
+    public const SERVABLE_STATUSES = [self::STATUS_ACTIVE, self::STATUS_PENDING_REVIEW];
+
     protected $table = 'sri_assets';
 
     protected $fillable = [
@@ -59,24 +63,8 @@ class SriAsset extends Model implements Sortable
         'alias',
         'kind',
         'upstream_url',
-        'scanner_profile',
         'poll_interval_minutes',
         'max_bytes',
-        'current_hash',
-        'current_path',
-        'current_bytes',
-        'current_content_type',
-        'pending_hash',
-        'pending_path',
-        'pending_diff_summary',
-        'status',
-        'last_fetched_at',
-        'last_changed_at',
-        'last_error',
-        'consecutive_failures',
-        'last_check_safe',
-        'last_check_message',
-        'last_checked_at',
         'position',
     ];
 
@@ -118,8 +106,27 @@ class SriAsset extends Model implements Sortable
         return Storage::disk(Config::string('twill-security-headers.sri.disk', 'public'))->url($this->current_path);
     }
 
+    /**
+     * Single definition of "serves its current_* file": active, or parked
+     * (pending_review keeps serving the old known-safe file). Error and blocked do not.
+     *
+     * @param Builder<SriAsset> $query
+     * @return Builder<SriAsset>
+     */
+    public function scopeServable(Builder $query): Builder
+    {
+        return $query
+            ->where('published', true)
+            ->whereIn('status', self::SERVABLE_STATUSES)
+            ->whereNotNull('current_hash')
+            ->whereNotNull('current_path');
+    }
+
     public function isServable(): bool
     {
-        return $this->status === self::STATUS_ACTIVE && filled($this->current_hash) && filled($this->current_path);
+        return (bool) $this->published &&
+            in_array($this->status, self::SERVABLE_STATUSES, true) &&
+            filled($this->current_hash) &&
+            filled($this->current_path);
     }
 }

@@ -1,5 +1,7 @@
 # Subresource Integrity (SRI) Monitoring — Design
 
+> Original design notes. Where they differ, the README wins: `scanner_profile` is no longer used (the safety checker decides), a change with no checker is held unless `sri.promote_without_checker` is on, `pending_review` rows keep serving the old file, and fetches only reach hosts in `sri.allowed_hosts`.
+
 ## Why
 
 Static `integrity="sha384-…"` attributes pin a CDN asset to one hash. That blocks supply-chain tampering — and breaks the page the moment the upstream legitimately updates. For third-party JS/CSS we depend on (jQuery, Stripe.js, htmx, **GTM**, etc.), the right trade-off is:
@@ -56,7 +58,7 @@ Two config keys govern the auto-wiring (both under `twill-security-headers.sri.*
 | `auto_configure_vite` | `true` | Set to `false` (or `TWILL_SRI_AUTO_CONFIGURE_VITE=false`) to take over Vite integrity management in your own `AppServiceProvider`. The package's call runs during provider boot, so any call you make in your app's `boot()` runs *after* it and wins. |
 | `vite_integrity_key` | `'integrity'` | Manifest key Laravel reads the hash from. Matches the default in `laravel-vite-plugin`. Only override if your build customizes it. |
 
-Compatibility: `Vite::useIntegrityKey()` was added in Laravel 9.30. On older Laravel installs the auto-wiring silently no-ops; everything else still works.
+Compatibility: the package requires Laravel 11 or newer, which always ships `Vite::useIntegrityKey()`, so the auto-wiring is always available.
 
 **Helper for hand-written tags.** The package exposes:
 
@@ -235,7 +237,7 @@ Three entry points dispatch the job:
 
 ### Wire the poll command into your host scheduler
 
-The package intentionally does **not** auto-schedule. Hosts wire it up themselves — typically in `routes/console.php` (Laravel 11+) or `app/Console/Kernel.php` (Laravel 10):
+The package intentionally does **not** auto-schedule. Hosts wire it up themselves — typically in `routes/console.php`:
 
 ```php
 use Illuminate\Support\Facades\Schedule;

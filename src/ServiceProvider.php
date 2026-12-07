@@ -5,20 +5,24 @@ namespace A17\TwillSecurityHeaders;
 use A17\Twill\Facades\TwillCapsules;
 use A17\Twill\Facades\TwillRoutes;
 use A17\Twill\Helpers\Capsule;
+use A17\Twill\Models\User;
 use A17\Twill\TwillPackageServiceProvider;
 use A17\TwillSecurityHeaders\Console\Commands\SriPollCommand;
 use A17\TwillSecurityHeaders\Console\Commands\SriRebuildManifestCommand;
 use A17\TwillSecurityHeaders\Console\Commands\SriRefreshCommand;
 use A17\TwillSecurityHeaders\Services\Helpers as SriHelpers;
 use A17\TwillSecurityHeaders\Services\Sri\AssetResolver;
+use A17\TwillSecurityHeaders\Services\Sri\DnsResolver;
 use A17\TwillSecurityHeaders\Services\Sri\Manifest;
 use A17\TwillSecurityHeaders\Services\Sri\SafetyChecker;
 use A17\TwillSecurityHeaders\Services\Sri\TagRenderer;
 use A17\TwillSecurityHeaders\Services\TwillSecurityHeaders;
+use A17\TwillSecurityHeaders\Support\Permissions;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Http\Kernel;
-use Illuminate\Foundation\Vite as FoundationVite;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
@@ -29,6 +33,17 @@ class ServiceProvider extends TwillPackageServiceProvider
     protected $autoRegisterCapsules = false;
 
     protected Capsule $capsule;
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(DnsResolver::class);
+
+        // Bound here, not in registerThisCapsule(), so security_headers() works when the package is disabled.
+        // Scoped: it holds per-request state (nonce, current row); Octane flushes it between requests.
+        $this->app->scoped(TwillSecurityHeaders::class);
+    }
 
     public function boot(): void
     {
@@ -42,6 +57,8 @@ class ServiceProvider extends TwillPackageServiceProvider
 
             $this->registerThisCapsule();
 
+            $this->defineGate();
+
             $this->configureMiddleware();
 
             $this->registerViews();
@@ -50,6 +67,24 @@ class ServiceProvider extends TwillPackageServiceProvider
 
             parent::boot();
         }
+    }
+
+    protected function defineGate(): void
+    {
+        if (!Permissions::gated()) {
+            return;
+        }
+
+        $ability = Permissions::ability();
+
+        if (Gate::has($ability)) {
+            return;
+        }
+
+        Gate::define(
+            $ability,
+            fn(Authenticatable $user): bool => $user instanceof User && $user->isPublished() && $user->isSuperAdmin(),
+        );
     }
 
     protected function constrainLegacyRouteParams(): void
@@ -75,8 +110,6 @@ class ServiceProvider extends TwillPackageServiceProvider
             // true, // enabled   ------------ Not available on Twill yet
             // false, // automatic navigation   ------------ Not available on Twill yet
         );
-
-        app()->singleton(TwillSecurityHeaders::class, fn() => new TwillSecurityHeaders());
     }
 
     public function registerConfig(): bool
@@ -170,10 +203,6 @@ class ServiceProvider extends TwillPackageServiceProvider
     protected function configureViteIntegrity(): void
     {
         if (!Config::boolean('twill-security-headers.sri.auto_configure_vite', true)) {
-            return;
-        }
-
-        if (!method_exists(FoundationVite::class, 'useIntegrityKey')) {
             return;
         }
 

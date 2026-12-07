@@ -14,6 +14,7 @@ use A17\Twill\Services\Listings\TableColumns;
 use A17\TwillSecurityHeaders\Http\Requests\SriAssetRequest;
 use A17\TwillSecurityHeaders\Models\SriAsset;
 use A17\TwillSecurityHeaders\Repositories\SriAssetRepository;
+use A17\TwillSecurityHeaders\Support\Permissions;
 
 class SriController extends ModuleController
 {
@@ -30,6 +31,10 @@ class SriController extends ModuleController
     protected function setUpController(): void
     {
         $this->disablePermalink();
+
+        if (Permissions::gated()) {
+            $this->middleware('can:' . Permissions::ability());
+        }
     }
 
     public function getForm(TwillModelContract $model): Form

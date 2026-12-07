@@ -107,10 +107,7 @@ class Manifest
         $assets = [];
 
         SriAsset::query()
-            ->where('published', true)
-            ->where('status', SriAsset::STATUS_ACTIVE)
-            ->whereNotNull('current_hash')
-            ->whereNotNull('current_path')
+            ->servable()
             ->orderBy('alias')
             ->each(function (SriAsset $row) use (&$assets): void {
                 $url = $row->currentPublicUrl();

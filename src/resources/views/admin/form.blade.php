@@ -25,7 +25,8 @@
             attacker pick an exploit. Only headers set by the application can be removed here: one added by the web
             server itself (nginx adds <code>Server</code> after PHP is done) must be turned off in the server
             configuration.
-            <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Server" target="_blank" rel="noopener noreferrer">Documentation &rarr;</a>
+            <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Server" target="_blank"
+                rel="noopener noreferrer">Documentation &rarr;</a>
         </p>
 
         @formField('input', [
@@ -41,7 +42,8 @@
                 <p style="margin-bottom: 1rem;">
                     {{ $header['form']['description'] }}
                     @if (!empty($header['form']['docs']))
-                        <a href="{{ $header['form']['docs'] }}" target="_blank" rel="noopener noreferrer">Documentation &rarr;</a>
+                        <a href="{{ $header['form']['docs'] }}" target="_blank" rel="noopener noreferrer">Documentation
+                            &rarr;</a>
                     @endif
                 </p>
             @endif

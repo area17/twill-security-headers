@@ -55,7 +55,12 @@ class AssetMirror
 
             $safety = $this->safetyChecker->check($oldContent, $newContent, $asset);
 
-            if ($safety->checkerRan && !$safety->safe) {
+            // No checker registered: hold for review unless the host opted in to
+            // promoting unchecked changes.
+            $heldUnchecked =
+                !$safety->checkerRan && !Config::boolean('twill-security-headers.sri.promote_without_checker', false);
+
+            if ($heldUnchecked || ($safety->checkerRan && !$safety->safe)) {
                 $this->parkPending($asset, $fetched, $safety);
                 $this->cleanupTemp($fetched->tempPath);
 
@@ -155,9 +160,9 @@ class AssetMirror
                     'new_content_type' => $fetched->contentType,
                 ],
                 'last_fetched_at' => now(),
-                'last_check_safe' => false,
+                'last_check_safe' => $safety->checkerRan ? false : null,
                 'last_check_message' => $safety->message,
-                'last_checked_at' => now(),
+                'last_checked_at' => $safety->checkerRan ? now() : $asset->last_checked_at,
             ])
             ->save();
 

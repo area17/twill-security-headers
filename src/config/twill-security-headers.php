@@ -3,15 +3,33 @@
 return [
     'enabled' => env('TWILL_SECURITY_HEADERS_ENABLED', true),
 
+    'permissions' => [
+        // On: only users allowed by the ability below can use the package's admin screens. Off: Twill's own access rules.
+        'gated' => !in_array(env('TWILL_SECURITY_HEADERS_GATED', true), [false, '0', 'off', 'no'], true),
+
+        // Gate ability checked on every action. Default rule: published superadmin. Define it in your app to override.
+        'ability' => 'manage-twill-security-headers',
+    ],
+
     'middleware' => [
         'inject' => env('TWILL_SECURITY_MIDDLEWARE_INJECTION_ENABLED', true),
 
         // Send the headers on the Twill admin pages too (X-Frame-Options, nosniff, HSTS, Referrer-Policy…).
         'enabled_inside_twill' => false,
 
+        // Requests left alone (no headers, no nonce): route names or paths, `*` wildcards allowed.
+        'except' => [],
+
         // Send the Content-Security-Policy on the admin as well. Off by default: Twill's admin runs inline scripts and
         // styles, so a policy written for the public site would break it. Only used when enabled_inside_twill is on.
         'csp_inside_twill' => false,
+
+        // Policy sent on the Twill admin when csp_inside_twill is off (needs enabled_inside_twill on). No nonce, not
+        // tied to the row's CSP switch. Empty string or null: no CSP on the admin.
+        'admin_csp' => "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+
+        // On: a header the app already set on the response is left alone. Off: the package replaces it.
+        'keep_existing' => filter_var(env('TWILL_SECURITY_HEADERS_KEEP_EXISTING', false), FILTER_VALIDATE_BOOL),
 
         'groups' => [
             [
@@ -34,12 +52,14 @@ return [
             'type' => 'csp',
             'form' => [
                 'title' => 'Content Security Policy',
-                'description' => 'Tells the browser which sources it may load scripts, styles, images and more from. It blocks most injected-script attacks. Try it in Report-Only first to see what would break, then switch to Block.',
+                'description' =>
+                    'Tells the browser which sources it may load scripts, styles, images and more from. It blocks most injected-script attacks. Try it in Report-Only first to see what would break, then switch to Block.',
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP',
             ],
             'header' => 'Content-Security-Policy',
             'default' => [
-                'block' => "default-src 'self'; img-src https://*; child-src 'none';",
+                'block' =>
+                    "default-src 'self'; img-src https://*; child-src 'none'; object-src 'none'; base-uri 'self'; frame-ancestors 'self';",
                 'report-only' => "object-src 'none';",
             ],
             'service' => \A17\TwillSecurityHeaders\Services\Headers\CSP::class,
@@ -50,11 +70,13 @@ return [
             'type' => 'hsts',
             'form' => [
                 'title' => 'Strict Transport Security',
-                'description' => 'Tells the browser to use only HTTPS for this site for the given time. includeSubDomains covers every subdomain. Add preload only when everything, the admin included, is HTTPS: it is hard to undo.',
+                'description' =>
+                    'Tells the browser to use only HTTPS for this site for the given time. includeSubDomains covers every subdomain. Add preload only when everything, the admin included, is HTTPS: it is hard to undo.',
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security',
             ],
             'header' => 'Strict-Transport-Security',
             'default' => ['value' => 'max-age=31536000; includeSubDomains'],
+            'environments' => ['production'],
             'service' => \A17\TwillSecurityHeaders\Services\Headers\HSTS::class,
         ],
 
@@ -63,7 +85,8 @@ return [
             'type' => 'permissions-policy',
             'form' => [
                 'title' => 'Permissions Policy',
-                'description' => 'Switches browser features (camera, microphone, location and others) off for the site and for anything embedded in it. feature=() means nobody may use it.',
+                'description' =>
+                    'Switches browser features (camera, microphone, location and others) off for the site and for anything embedded in it. feature=() means nobody may use it.',
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy',
             ],
             'header' => 'Permissions-Policy',
@@ -79,11 +102,12 @@ return [
             'type' => 'referrer-policy',
             'form' => [
                 'title' => 'Referrer Policy',
-                'description' => 'Controls how much of the page address is sent to other sites when a visitor follows a link or the page loads something from elsewhere. strict-origin-when-cross-origin is a good default.',
+                'description' =>
+                    'Controls how much of the page address is sent to other sites when a visitor follows a link or the page loads something from elsewhere. strict-origin-when-cross-origin is a good default.',
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy',
             ],
             'header' => 'Referrer-Policy',
-            'default' => ['value' => 'no-referrer-when-downgrade'],
+            'default' => ['value' => 'strict-origin-when-cross-origin'],
             'service' => \A17\TwillSecurityHeaders\Services\Headers\ReferrerPolicy::class,
         ],
 
@@ -92,7 +116,8 @@ return [
             'type' => 'x-content-type-policy',
             'form' => [
                 'title' => 'X-Content-Type-Options',
-                'description' => 'nosniff stops the browser from guessing a file\'s type, so a file that is not a script can never be run as one.',
+                'description' =>
+                    'nosniff stops the browser from guessing a file\'s type, so a file that is not a script can never be run as one.',
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options',
             ],
             'header' => 'X-Content-Type-Options',
@@ -105,7 +130,8 @@ return [
             'type' => 'x-frame-policy',
             'form' => [
                 'title' => 'X-Frame-Options',
-                'description' => 'Controls whether other sites may show this site inside a frame (clickjacking). SAMEORIGIN allows only the site itself. The CSP directive frame-ancestors does the same and wins in modern browsers.',
+                'description' =>
+                    'Controls whether other sites may show this site inside a frame (clickjacking). SAMEORIGIN allows only the site itself. The CSP directive frame-ancestors does the same and wins in modern browsers.',
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options',
             ],
             'header' => 'X-Frame-Options',
@@ -118,7 +144,8 @@ return [
             'type' => 'cross-origin-opener-policy',
             'form' => [
                 'title' => 'Cross-Origin-Opener-Policy',
-                'description' => 'Cuts the page off from windows opened by, or opening, other sites. same-origin is the safest. Use same-origin-allow-popups if you open a pop-up on another site (sign-in, payment) and need it to talk back.',
+                'description' =>
+                    'Cuts the page off from windows opened by, or opening, other sites. same-origin is the safest. Use same-origin-allow-popups if you open a pop-up on another site (sign-in, payment) and need it to talk back.',
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Opener-Policy',
             ],
             'header' => 'Cross-Origin-Opener-Policy',
@@ -131,7 +158,8 @@ return [
             'type' => 'cross-origin-resource-policy',
             'form' => [
                 'title' => 'Cross-Origin-Resource-Policy',
-                'description' => 'Says who may load this site\'s files (images, scripts, styles). same-site blocks other sites from embedding them. Off by default: it can break images that are shown on other sites.',
+                'description' =>
+                    'Says who may load this site\'s files (images, scripts, styles). same-site blocks other sites from embedding them. Off by default: it can break images that are shown on other sites.',
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Resource-Policy',
             ],
             'header' => 'Cross-Origin-Resource-Policy',
@@ -144,7 +172,8 @@ return [
             'type' => 'cross-origin-embedder-policy',
             'form' => [
                 'title' => 'Cross-Origin-Embedder-Policy',
-                'description' => 'Requires every file the page loads from other sites to agree to it. Only needed for features such as SharedArrayBuffer. Off by default because it breaks images and scripts from sites that do not send the matching header.',
+                'description' =>
+                    'Requires every file the page loads from other sites to agree to it. Only needed for features such as SharedArrayBuffer. Off by default because it breaks images and scripts from sites that do not send the matching header.',
                 'docs' => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Embedder-Policy',
             ],
             'header' => 'Cross-Origin-Embedder-Policy',
@@ -157,14 +186,14 @@ return [
             'type' => 'x-permitted-cross-domain-policies',
             'form' => [
                 'title' => 'X-Permitted-Cross-Domain-Policies',
-                'description' => 'none stops Flash and PDF readers from reading this site\'s data through policy files. Old, harmless, and still on the OWASP list.',
+                'description' =>
+                    'none stops Flash and PDF readers from reading this site\'s data through policy files. Old, harmless, and still on the OWASP list.',
                 'docs' => 'https://owasp.org/www-project-secure-headers/#x-permitted-cross-domain-policies',
             ],
             'header' => 'X-Permitted-Cross-Domain-Policies',
             'default' => ['value' => 'none'],
             'service' => \A17\TwillSecurityHeaders\Services\Headers\XPermittedCrossDomainPolicies::class,
         ],
-
     ],
 
     'unwanted-headers' => ['X-Powered-By', 'server', 'Server'],
@@ -176,6 +205,10 @@ return [
 
         'path_prefix' => 'sri',
 
+        // When no SafetyChecker is registered, a changed upstream hash is parked as
+        // pending_review for an admin. Set to true to promote such changes unchecked.
+        'promote_without_checker' => filter_var(env('TWILL_SRI_PROMOTE_WITHOUT_CHECKER', false), FILTER_VALIDATE_BOOL),
+
         // Manifest is a write-through cache for AssetResolver — avoids one DB query per
         // unique alias per request. Path is relative to the configured disk.
         'manifest_path' => 'sri/manifest.json',
@@ -184,7 +217,7 @@ return [
         // Laravel's `Vite::useIntegrityKey(...)` so the admin checkbox also controls
         // SRI on Vite-built assets (your bundle). Set to false if you want to manage
         // Vite integrity yourself in your AppServiceProvider.
-        'auto_configure_vite' => env('TWILL_SRI_AUTO_CONFIGURE_VITE', true),
+        'auto_configure_vite' => !in_array(env('TWILL_SRI_AUTO_CONFIGURE_VITE', true), [false, '0', 'off', 'no'], true),
 
         // Manifest key Laravel's Vite helper reads the integrity hash from. Matches
         // the default in vite-plugin-laravel; only change if your build customizes it.

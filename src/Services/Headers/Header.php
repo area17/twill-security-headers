@@ -9,16 +9,11 @@ use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use A17\TwillSecurityHeaders\Models\TwillSecurityHeader;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use A17\TwillSecurityHeaders\Repositories\TwillSecurityHeaderRepository;
 
 class Header
 {
-    protected TwillSecurityHeader $securityHeaders;
-
-    public function __construct()
-    {
-        $this->securityHeaders = $this->getModel();
-    }
+    /** Every C0 control character and DEL except tab (0x09). Shared by request validation and runtime stripping. */
+    public const CONTROL_CHARACTERS = '/[\x00-\x08\x0A-\x1F\x7F]/';
 
     /**
      * @param  array<string, mixed>  $header
@@ -38,15 +33,33 @@ class Header
             return;
         }
 
+        if ($this->shouldKeep($response, $headerName)) {
+            return;
+        }
+
         if (is_string($responseHeader)) {
-            $response->headers->set($headerName, $responseHeader);
+            $response->headers->set($headerName, $this->sanitizeHeaderString($responseHeader));
 
             return;
         }
 
         if (is_array($responseHeader)) {
-            $response->headers->set($headerName, array_values(array_filter($responseHeader, 'is_string')));
+            $response->headers->set(
+                $headerName,
+                array_map(
+                    fn(string $value): string => $this->stripControlCharacters($value),
+                    array_values(array_filter($responseHeader, 'is_string')),
+                ),
+            );
         }
+    }
+
+    protected function shouldKeep(
+        Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
+        string $name,
+    ): bool {
+        return config()->boolean('twill-security-headers.middleware.keep_existing', false) &&
+            filled($response->headers->get($name));
     }
 
     /**
@@ -60,12 +73,13 @@ class Header
             return null;
         }
 
-        return $this->securityHeaders->{$this->snake($type)};
+        return $this->getModel()->{$this->snake($type)};
     }
 
     public function getModel(): TwillSecurityHeader
     {
-        return app(TwillSecurityHeaderRepository::class)->theOnlyOne();
+        return \A17\TwillSecurityHeaders\Support\Facades\TwillSecurityHeaders::current() ??
+            throw new \RuntimeException('Twill security headers settings row is not available.');
     }
 
     /**
@@ -79,8 +93,7 @@ class Header
             return false;
         }
 
-        return (bool) $this->securityHeaders->published &&
-            (bool) $this->securityHeaders->{$this->snake($type) . '_enabled'};
+        return (bool) $this->getModel()->published && (bool) $this->getModel()->{$this->snake($type) . '_enabled'};
     }
 
     public function snake(string $string): string
@@ -88,12 +101,17 @@ class Header
         return Str::snake(Str::camel($string));
     }
 
-    public function sanitizeHeaderString(string|null $header): string|null
+    public function sanitizeHeaderString(?string $header): ?string
     {
         if (!is_string($header)) {
             return $header;
         }
 
-        return str_replace(["\n", "\r"], '', $header);
+        return $this->stripControlCharacters($header);
+    }
+
+    private function stripControlCharacters(string $value): string
+    {
+        return preg_replace(self::CONTROL_CHARACTERS, '', $value) ?? '';
     }
 }
