@@ -20,7 +20,6 @@ use A17\TwillSecurityHeaders\Services\TwillSecurityHeaders;
 use A17\TwillSecurityHeaders\Support\Permissions;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Http\Kernel;
-use Illuminate\Foundation\Vite as FoundationVite;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
@@ -40,6 +39,10 @@ class ServiceProvider extends TwillPackageServiceProvider
         parent::register();
 
         $this->app->singleton(DnsResolver::class);
+
+        // Bound here, not in registerThisCapsule(), so security_headers() works when the package is disabled.
+        // Scoped: it holds per-request state (nonce, current row); Octane flushes it between requests.
+        $this->app->scoped(TwillSecurityHeaders::class);
     }
 
     public function boot(): void
@@ -107,8 +110,6 @@ class ServiceProvider extends TwillPackageServiceProvider
             // true, // enabled   ------------ Not available on Twill yet
             // false, // automatic navigation   ------------ Not available on Twill yet
         );
-
-        app()->singleton(TwillSecurityHeaders::class, fn() => new TwillSecurityHeaders());
     }
 
     public function registerConfig(): bool
@@ -202,10 +203,6 @@ class ServiceProvider extends TwillPackageServiceProvider
     protected function configureViteIntegrity(): void
     {
         if (!Config::boolean('twill-security-headers.sri.auto_configure_vite', true)) {
-            return;
-        }
-
-        if (!method_exists(FoundationVite::class, 'useIntegrityKey')) {
             return;
         }
 

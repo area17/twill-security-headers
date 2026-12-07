@@ -21,12 +21,5 @@ parameters:
         -
             identifier: larastan.noEnvCallsOutsideOfConfig
             path: src/config/*
-        # `useIntegrityKey` exists in the Laravel version PHPStan resolves against (13.x),
-        # so the static check appears redundant. It's intentional defensive code: Twill 3
-        # allows laravel/framework ^9.0, and Laravel 9.0–9.29 ship without this method.
-        -
-            identifier: function.alreadyNarrowedType
-            path: src/ServiceProvider.php
-            count: 1
 
     reportUnmatchedIgnoredErrors: false

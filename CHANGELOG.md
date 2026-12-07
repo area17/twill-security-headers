@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `middleware.csp_inside_twill` (default `false`).
 
 ### Changed
-- Requires Laravel 11 or newer, PHP `^8.2`, `ext-curl`.
+- Requires Twill `^3.3`, Laravel 11 or newer, PHP `^8.2`, `ext-curl`.
 - The settings row is loaded once per request. If the read fails (table missing), the request goes out with no package headers and the error is reported once per request.
 - A published config keeps its old nested arrays (shallow merge): copy the new keys (`middleware.admin_csp`, `middleware.except`, `middleware.keep_existing`, `headers.hsts.environments`, `sri.allowed_hosts`). `permissions` is a new top-level key, so the package's whole array applies.
 - Env booleans: `gated` and `auto_configure_vite` turn off only for explicit `false`, `0`, `off`, `no`; `keep_existing` and `promote_without_checker` are on only for a true value.
@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   With the box unchecked, no tag carries a nonce and the header has none.
 
 ### Fixed
+- `security_headers()` and the shared CSP nonce now work when `twill-security-headers.enabled` is false: the `TwillSecurityHeaders` scoped binding is made in `register()`.
 - `middleware.enabled_inside_twill` was read as a top-level key, so turning it on had no effect: the admin never got any header.
 - `security_headers()` returns the shared service instance (same as the facade), so it sees the per-request reset under Octane; the `security-headers` container alias is removed (anyone calling `app('security-headers')` gets a `BindingResolutionException`).
 

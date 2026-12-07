@@ -3,9 +3,7 @@
 namespace A17\TwillSecurityHeaders\Services;
 
 use A17\TwillSecurityHeaders\Services\Sri\AssetResolver;
-use A17\TwillSecurityHeaders\Services\TwillSecurityHeaders;
 use A17\TwillSecurityHeaders\Support\Facades\TwillSecurityHeaders as TwillSecurityHeadersFacade;
-use Illuminate\Support\Str;
 
 class Helpers
 {

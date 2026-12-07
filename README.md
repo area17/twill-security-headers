@@ -49,7 +49,7 @@ Composer will manage this automatically for you, but these are the supported ver
 | 2.x                    | 3.x   | 8.0+  |
 | 1.x                    | 2.x   | 7.4+  |
 
-Requirements: Laravel 11 or newer, PHP `^8.2`, `ext-curl` (Composer refuses the install without it).
+Requirements: Twill `^3.3`, Laravel 11 or newer, PHP `^8.2`, `ext-curl` (Composer refuses the install without it).
 
 ### Require the Composer package:
 
