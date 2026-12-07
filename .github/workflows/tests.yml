@@ -13,6 +13,9 @@ jobs:
       matrix:
         php: ['8.2', '8.4']
         dependencies: [lowest, highest]
+        include:
+          - php: '8.5'
+            dependencies: highest
     steps:
       - uses: actions/checkout@v4
 
