@@ -16,17 +16,7 @@ class Helpers
 
     public static function instance(): TwillSecurityHeaders
     {
-        if (!app()->bound('security-headers')) {
-            app()->singleton('security-headers', fn() => new TwillSecurityHeaders());
-        }
-
-        $instance = app('security-headers');
-
-        if (!$instance instanceof TwillSecurityHeaders) {
-            throw new \RuntimeException('security-headers binding did not resolve to TwillSecurityHeaders');
-        }
-
-        return $instance;
+        return app(TwillSecurityHeaders::class);
     }
 
     public static function nonce(): string
