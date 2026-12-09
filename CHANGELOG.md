@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.0.0]
 
 ### Security
+- **Nonce off by default.** New settings rows start with `csp_generate_nonce` off (it was on); `published` still starts off. Existing rows are not changed. Tick "Generate nonce" in the admin CSP form if your policy needs one.
 - **Gate (F1).** Headers and SRI modules need the `manage-twill-security-headers` ability (`permissions.ability`), default published superadmin. Checked in both form requests and as controller middleware on every action. `permissions.gated` / `TWILL_SECURITY_HEADERS_GATED=false` turns it off (only for `false`, `0`, `off`, `no`); that lets any Twill user edit the CSP and SRI URLs. Upgrade: non-superadmins get 403; define your own ability to let them in.
 - **SRI mass assignment (F2).** `SriAsset` is fillable only for form fields; hash, path and status cannot be posted.
 - **SRI SSRF guard (F3).** Fetches only hosts in `sri.allowed_hosts` (empty: all refused), https, port 443, no credentials, no IP literals, no redirects; every resolved address must be public (NAT64 and similar fail closed); the address is pinned and proxies are ignored. Requires `ext-curl`. Upgrade: list your hosts; rows with an unlisted host go to `error` on the next poll.

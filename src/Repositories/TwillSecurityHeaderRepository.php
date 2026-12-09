@@ -47,6 +47,8 @@ class TwillSecurityHeaderRepository extends ModuleRepository
                 'twill-security-headers.headers.permissions-policy.default.value',
                 '',
             ),
+            // Off by default for new rows (D19).
+            'csp_generate_nonce' => false,
             'cross_origin_opener_policy_enabled' => true,
             'cross_origin_opener_policy' => Config::string(
                 'twill-security-headers.headers.cross-origin-opener-policy.default.value',

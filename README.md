@@ -199,6 +199,8 @@ On a catch-all route, prefer route names: a path pattern can match more than you
 
 The settings row is read once per request. If the table is missing or the read fails, the request goes out with no package headers, and the error is reported once per request (fail open: a database fault must not take the site down). Only the first row (lowest id) is used; any other row is ignored.
 
+New rows start unpublished and with the CSP nonce off. Set both on the Security headers page. Until the row is published the package sends no headers. Existing rows keep their values.
+
 ## Disabling
 
 This package is enabled and injects itself automatically. To disable it you just need to add to `.env`:
