@@ -12,8 +12,10 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReferrerPolicy extends Middleware
 {
-    public function handle(Request $request, Closure $next): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse
-    {
+    public function handle(
+        Request $request,
+        Closure $next,
+    ): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse {
         return $this->middleware($request, $next, 'referrer-policy');
     }
 }

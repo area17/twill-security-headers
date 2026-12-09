@@ -19,9 +19,46 @@ abstract class Middleware
         Request $request,
         Closure $next,
     ): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse {
+        $excluded = $this->isExcluded($request);
+
+        // before the page is drawn: its script and style tags must carry the nonce the header will name (if there is one)
+        if (!$excluded) {
+            TwillSecurityHeaders::prepareNonce();
+        }
+
         $response = $next($request);
 
-        return TwillSecurityHeaders::middleware($response, $this->type);
+        if (
+            !$response instanceof Response &&
+            !$response instanceof RedirectResponse &&
+            !$response instanceof JsonResponse &&
+            !$response instanceof BinaryFileResponse &&
+            !$response instanceof StreamedResponse
+        ) {
+            throw new \UnexpectedValueException(
+                'Twill security headers middleware expected a Response from the pipeline, got ' .
+                    get_debug_type($response),
+            );
+        }
+
+        return $excluded ? $response : TwillSecurityHeaders::middleware($response, $this->type);
+    }
+
+    protected function isExcluded(Request $request): bool
+    {
+        $except = config('twill-security-headers.middleware.except', []);
+
+        if (!is_array($except)) {
+            return false;
+        }
+
+        foreach ($except as $entry) {
+            if (is_string($entry) && $entry !== '' && ($request->routeIs($entry) || $request->is($entry))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function middleware(

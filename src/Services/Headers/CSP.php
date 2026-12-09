@@ -6,29 +6,65 @@ use Illuminate\Http\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use A17\TwillSecurityHeaders\Services\Helpers;
+use A17\TwillSecurityHeaders\Support\Facades\TwillSecurityHeaders;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CSP extends Header
 {
-    public function setHeaders(Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response, array $header): void
-    {
+    public function setHeaders(
+        Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
+        array $header,
+    ): void {
+        if (
+            TwillSecurityHeaders::runningOnTwill() &&
+            !config()->boolean('twill-security-headers.middleware.csp_inside_twill', false)
+        ) {
+            $this->setAdminHeader($response);
+
+            return;
+        }
+
         if (!$this->enabled($header)) {
             return;
         }
 
-        if (filled($header = $this->sanitizeHeaderString($this->securityHeaders->csp_block))) {
+        if (
+            filled($header = $this->sanitizeHeaderString($this->getModel()->csp_block)) &&
+            !$this->shouldKeep($response, 'Content-Security-Policy')
+        ) {
             $response->headers->set('Content-Security-Policy', $this->addNonce($header));
         }
 
-        if (filled($header = $this->sanitizeHeaderString($this->securityHeaders->csp_report_only))) {
+        if (
+            filled($header = $this->sanitizeHeaderString($this->getModel()->csp_report_only)) &&
+            !$this->shouldKeep($response, 'Content-Security-Policy-Report-Only')
+        ) {
             $response->headers->set('Content-Security-Policy-Report-Only', $this->addNonce($header));
         }
     }
 
+    protected function setAdminHeader(
+        Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse $response,
+    ): void {
+        $policy = config('twill-security-headers.middleware.admin_csp');
+
+        if (!$this->getModel()->published || !is_string($policy)) {
+            return;
+        }
+
+        $policy = $this->sanitizeHeaderString($policy);
+
+        if (blank($policy) || $this->shouldKeep($response, 'Content-Security-Policy')) {
+            return;
+        }
+
+        $response->headers->set('Content-Security-Policy', $policy);
+    }
+
     public function addNonce(string $header): string
     {
-        if (!$this->securityHeaders->csp_generate_nonce) {
+        if (!$this->getModel()->csp_generate_nonce) {
             return $header;
         }
 

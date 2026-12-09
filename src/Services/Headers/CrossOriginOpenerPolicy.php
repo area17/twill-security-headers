@@ -2,6 +2,6 @@
 
 namespace A17\TwillSecurityHeaders\Services\Headers;
 
-class ExpectCT extends Header
+class CrossOriginOpenerPolicy extends Header
 {
 }

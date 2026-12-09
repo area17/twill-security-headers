@@ -2,8 +2,7 @@
 
 namespace A17\TwillSecurityHeaders\Services;
 
-use Illuminate\Support\Str;
-use A17\TwillSecurityHeaders\Services\TwillSecurityHeaders;
+use A17\TwillSecurityHeaders\Services\Sri\AssetResolver;
 use A17\TwillSecurityHeaders\Support\Facades\TwillSecurityHeaders as TwillSecurityHeadersFacade;
 
 class Helpers
@@ -15,15 +14,16 @@ class Helpers
 
     public static function instance(): TwillSecurityHeaders
     {
-        if (!app()->bound('security-headers')) {
-            app()->singleton('security-headers', fn() => new TwillSecurityHeaders());
-        }
-
-        return app('security-headers');
+        return app(TwillSecurityHeaders::class);
     }
 
     public static function nonce(): string
     {
         return TwillSecurityHeadersFacade::nonce();
+    }
+
+    public static function isSriEnabled(): bool
+    {
+        return app(AssetResolver::class)->isSriEnabled();
     }
 }

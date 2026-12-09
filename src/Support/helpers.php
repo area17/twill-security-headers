@@ -23,3 +23,17 @@ if (!function_exists('twill_csp_nonce')) {
         return Helpers::nonce();
     }
 }
+
+if (!function_exists('twill_sri_enabled')) {
+    /**
+     * Whether the global Subresource Integrity gate is on. Use this to control
+     * `integrity` attributes outside the package's own `@sriScript` / `@sriStyle`
+     * directives — e.g. `Vite::useIntegrityKey(twill_sri_enabled() ? 'integrity' : false)`.
+     *
+     * Backed by the manifest cache; calling this on every request is cheap.
+     */
+    function twill_sri_enabled(): bool
+    {
+        return Helpers::isSriEnabled();
+    }
+}

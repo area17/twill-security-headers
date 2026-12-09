@@ -1,22 +1,25 @@
 includes:
-    - ./vendor/nunomaduro/larastan/extension.neon
+    - ./vendor/larastan/larastan/extension.neon
 
 parameters:
     paths:
         - src
 
-    level: 8
+    level: max
 
-    checkMissingIterableValueType: false
-
-    universalObjectCratesClasses:
+    stubFiles:
+        - stubs/Revision.stub
 
     ignoreErrors:
+        -
+            identifier: missingType.iterableValue
+        -
+            identifier: missingType.generics
+        # Larastan's "env() outside config dir" rule only treats the host app's config/
+        # directory as canonical. The package's own config file at src/config/twill-security-headers.php
+        # is legitimately a config file even though it sits outside Laravel's host-config path.
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            path: src/config/*
 
     reportUnmatchedIgnoredErrors: false
-
-    checkGenericClassInNonGenericObjectType: false
-
-    excludePaths:
-      analyseAndScan:
-        - src/Models/Behaviors/Encrypt.php

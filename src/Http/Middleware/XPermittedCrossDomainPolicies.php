@@ -10,10 +10,12 @@ use Illuminate\Http\RedirectResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-class XSSProtection extends Middleware
+class XPermittedCrossDomainPolicies extends Middleware
 {
-    public function handle(Request $request, Closure $next): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse
-    {
-        return $this->middleware($request, $next, 'xss-protection');
+    public function handle(
+        Request $request,
+        Closure $next,
+    ): Response|RedirectResponse|JsonResponse|BinaryFileResponse|StreamedResponse {
+        return $this->middleware($request, $next, 'x-permitted-cross-domain-policies');
     }
 }
